@@ -16,17 +16,30 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const sidebar = document.querySelector('.admin-sidebar');
   const sidebarToggle = document.getElementById('sidebarToggle');
-  if (sidebarToggle && sidebar) {
-    sidebarToggle.addEventListener('click', () => {
-      sidebar.classList.toggle('open');
-    });
+  const sidebarClose = document.getElementById('sidebarClose');
+  const sidebarBackdrop = document.getElementById('sidebarBackdrop');
+
+  function setSidebarOpen(open) {
+    if (!sidebar) return;
+    sidebar.classList.toggle('open', open);
+    if (sidebarBackdrop) sidebarBackdrop.classList.toggle('visible', open);
+  }
+
+  if (sidebarToggle) {
+    sidebarToggle.addEventListener('click', () => setSidebarOpen(!sidebar.classList.contains('open')));
+  }
+  if (sidebarClose) {
+    sidebarClose.addEventListener('click', () => setSidebarOpen(false));
+  }
+  if (sidebarBackdrop) {
+    sidebarBackdrop.addEventListener('click', () => setSidebarOpen(false));
   }
 
   // Navigation
   const navItems = document.querySelectorAll('.nav-item[data-section]');
   navItems.forEach(item => {
     item.addEventListener('click', () => {
-      if (sidebar) sidebar.classList.remove('open');
+      setSidebarOpen(false);
       const section = item.dataset.section;
       navigateToSection(section);
     });

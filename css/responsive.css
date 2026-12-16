@@ -96,6 +96,15 @@
   justify-content: center;
 }
 
+/* Sidebar backdrop (mobile only) */
+.sidebar-backdrop {
+  display: none;
+}
+
+.sidebar-close {
+  display: none;
+}
+
 @media (max-width: 1024px) {
   /* Kitchen board: stack columns on tablets/phones (kitchen page) */
   .kitchen-board {
@@ -121,6 +130,62 @@
 @media (max-width: 768px) {
   .sidebar-toggle {
     display: inline-flex;
+  }
+
+  /* Clean mobile sidebar */
+  .admin-sidebar {
+    width: min(280px, 85vw);
+    box-shadow: 4px 0 24px rgba(0, 0, 0, 0.35);
+  }
+
+  .sidebar-backdrop.visible {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.45);
+    z-index: 99;
+  }
+
+  .sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 36px;
+    height: 36px;
+    background: none;
+    border: 1px solid rgba(255, 255, 255, 0.25);
+    color: #fff;
+    font-size: 1.4em;
+    line-height: 1;
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 0;
+    flex-shrink: 0;
+  }
+
+  .sidebar-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: var(--spacing-md, 14px);
+  }
+
+  .sidebar-subtitle,
+  .nav-section-title {
+    display: none;
+  }
+
+  .nav-section {
+    margin-bottom: var(--spacing-sm, 8px);
+  }
+
+  .nav-item {
+    padding: var(--spacing-sm, 10px) var(--spacing-md, 16px);
+    font-size: var(--font-size-base, 15px);
+  }
+
+  .sidebar-nav {
+    padding: var(--spacing-sm, 8px) 0;
   }
 
   .admin-header {
