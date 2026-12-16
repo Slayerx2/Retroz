@@ -411,8 +411,9 @@ document.addEventListener('DOMContentLoaded', () => {
         <div>${Utils.formatCurrency(item.price)}</div>
         <div style="font-size:var(--font-size-sm;color:var(--text-secondary);">${item.available ? 'Available' : 'Unavailable'}</div>
         <div style="margin-top:var(--spacing-sm);">
-          <button onclick="editProduct(${item.id})" style="margin-right:5px;font-size:12px;padding:4px 8px;">Edit</button>
-          <button onclick="toggleProductAvailability(${item.id})" style="font-size:12px;padding:4px 8px;">${item.available ? 'Disable' : 'Enable'}</button>
+          <button onclick="editProduct('${item.id}')" style="margin-right:5px;font-size:12px;padding:4px 8px;">Edit</button>
+          <button onclick="toggleProductAvailability('${item.id}')" style="margin-right:5px;font-size:12px;padding:4px 8px;">${item.available ? 'Disable' : 'Enable'}</button>
+          <button onclick="deleteProduct('${item.id}')" style="font-size:12px;padding:4px 8px;background:var(--danger);color:white;border:none;border-radius:4px;cursor:pointer;">Remove</button>
         </div>
       </div>
     `).join('');
@@ -426,10 +427,23 @@ document.addEventListener('DOMContentLoaded', () => {
     list.innerHTML = categories.map(cat => `
       <div class="activity-item" style="display:flex;justify-content:space-between;align-items:center;">
         <strong>${cat.name}</strong>
-        <button onclick="deleteCategory('${cat.id}')" style="font-size:12px;padding:4px 8px;background:var(--danger);color:white;border:none;border-radius:4px;cursor:pointer;">Delete</button>
+        <div>
+          <button onclick="editCategory('${cat.id}')" style="margin-right:5px;font-size:12px;padding:4px 8px;">Edit</button>
+          <button onclick="deleteCategory('${cat.id}')" style="font-size:12px;padding:4px 8px;background:var(--danger);color:white;border:none;border-radius:4px;cursor:pointer;">Delete</button>
+        </div>
       </div>
     `).join('');
   }
+
+  window.editCategory = function(categoryId) {
+    const category = Categories.getById(categoryId);
+    if (!category) return;
+
+    document.getElementById('category-modal-title').textContent = 'Edit Category';
+    document.getElementById('category-id').value = category.id;
+    document.getElementById('category-name').value = category.name;
+    document.getElementById('category-modal').style.display = 'flex';
+  };
 
   window.deleteCategory = function(categoryId) {
     const category = Categories.getById(categoryId);
@@ -945,7 +959,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   window.editProduct = function(id) {
     const menu = Menu.get();
-    const product = menu.find(p => p.id === id);
+    const product = menu.find(p => String(p.id) === String(id));
     if (!product) return;
 
     populateProductCategorySelect();
@@ -954,17 +968,29 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('product-id').value = product.id;
     document.getElementById('product-name').value = product.name;
     document.getElementById('product-price').value = product.price;
-    document.getElementById('product-category').value = product.category || 'veg';
+    const categories = Categories.get();
+    document.getElementById('product-category').value = product.category || (categories[0] && categories[0].id) || '';
     document.getElementById('product-available').checked = product.available;
     document.getElementById('product-modal').style.display = 'flex';
   };
 
   window.toggleProductAvailability = function(id) {
     const menu = Menu.get();
-    const idx = menu.findIndex(p => p.id === id);
+    const idx = menu.findIndex(p => String(p.id) === String(id));
     if (idx !== -1) {
-      Menu.updateAvailability(id, !menu[idx].available);
+      Menu.updateAvailability(menu[idx].id, !menu[idx].available);
       renderProducts();
+    }
+  };
+
+  window.deleteProduct = function(id) {
+    const menu = Menu.get();
+    const product = menu.find(p => String(p.id) === String(id));
+    if (!product) return;
+    if (confirm(`Are you sure you want to delete "${product.name}"?`)) {
+      Menu.set(menu.filter(p => String(p.id) !== String(id)));
+      renderProducts();
+      UI.alert('Product deleted successfully');
     }
   };
 
@@ -985,7 +1011,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (id) {
       // Edit existing product
-      const idx = menu.findIndex(p => p.id === id);
+      const idx = menu.findIndex(p => String(p.id) === String(id));
       if (idx !== -1) {
         menu[idx] = { ...menu[idx], name, price, category, available };
         Menu.set(menu);
@@ -1000,8 +1026,7 @@ document.addEventListener('DOMContentLoaded', () => {
         name,
         price,
         category,
-        available,
-        img: '🍽️'
+        available
       };
       menu.push(newProduct);
       Menu.set(menu);

@@ -273,7 +273,7 @@ const Menu = {
 
   updateAvailability(id, available) {
     const menu = this.get();
-    const idx = menu.findIndex(item => item.id === id);
+    const idx = menu.findIndex(item => String(item.id) === String(id));
     if (idx !== -1) {
       menu[idx].available = available;
       this.set(menu);

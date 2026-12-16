@@ -253,7 +253,7 @@ document.addEventListener('DOMContentLoaded', () => {
     itemsDiv.querySelectorAll('.remove-item').forEach(btn => {
       btn.addEventListener('click', () => {
         const id = btn.dataset.id;
-        const idx = selectedItems.findIndex(i => i.id === id);
+        const idx = selectedItems.findIndex(i => String(i.id) === id);
         if (idx !== -1) {
           selectedItems.splice(idx, 1);
           renderMenuGrid();
