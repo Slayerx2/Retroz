@@ -249,22 +249,22 @@ document.addEventListener('DOMContentLoaded', () => {
       </div>
     `).join('');
 
-    // Add remove handlers
-    itemsDiv.querySelectorAll('.remove-item').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const id = btn.dataset.id;
-        const idx = selectedItems.findIndex(i => String(i.id) === id);
-        if (idx !== -1) {
-          selectedItems.splice(idx, 1);
-          renderMenuGrid();
-          renderOrderSummary();
-        }
-      });
-    });
-
     const total = selectedItems.reduce((sum, item) => sum + (item.price * (item.quantity || 1)), 0);
     itemsDiv.innerHTML += `<div class="summary-total"><strong>Total: ${Utils.formatCurrency(total)}</strong></div>`;
   }
+
+  // Remove item from order summary (event delegation)
+  document.getElementById('summaryItems').addEventListener('click', (e) => {
+    const btn = e.target.closest('.remove-item');
+    if (!btn) return;
+    const id = btn.dataset.id;
+    const idx = selectedItems.findIndex(i => String(i.id) === id);
+    if (idx !== -1) {
+      selectedItems.splice(idx, 1);
+      renderMenuGrid();
+      renderOrderSummary();
+    }
+  });
 
   // Render orders
   function renderOrders() {
