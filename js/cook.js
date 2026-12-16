@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('editAnnouncementBtn').addEventListener('click', () => {
         const modal = document.getElementById('announcementModal');
         const input = document.getElementById('announcementInput');
-        const currentText = localStorage.getItem('kitchen_announcement') || '';
+        const currentText = KitchenNote.get() || '';
         input.value = currentText;
         modal.style.display = 'flex';
     });

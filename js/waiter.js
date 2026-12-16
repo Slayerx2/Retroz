@@ -308,9 +308,24 @@ document.addEventListener('DOMContentLoaded', () => {
   // Kitchen note display
   function showKitchenNote() {
     const noteDiv = document.getElementById('waiterKitchenNote');
+    const markBtn = document.getElementById('markAnnouncementSeen');
+    const badge = document.getElementById('announcementNewBadge');
     if (!noteDiv) return;
     const note = KitchenNote.get();
+    const unseen = KitchenNote.isUnseen();
     noteDiv.textContent = note || 'No announcement from kitchen.';
+    noteDiv.style.fontWeight = unseen ? 'bold' : 'normal';
+    if (markBtn) markBtn.style.display = unseen ? 'inline-block' : 'none';
+    if (badge) badge.style.display = unseen ? 'inline-block' : 'none';
+  }
+
+  // Mark kitchen announcement as seen
+  const markAnnouncementSeenBtn = document.getElementById('markAnnouncementSeen');
+  if (markAnnouncementSeenBtn) {
+    markAnnouncementSeenBtn.addEventListener('click', () => {
+      KitchenNote.markSeen();
+      showKitchenNote();
+    });
   }
 
   // Listen for kitchen announcement updates
@@ -318,7 +333,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Listen for localStorage changes (cross-tab sync)
   window.addEventListener('storage', (e) => {
-    if (e.key === CONFIG.STORAGE_KEYS.KITCHEN_NOTE) {
+    if (e.key === CONFIG.STORAGE_KEYS.KITCHEN_NOTE || e.key === CONFIG.STORAGE_KEYS.KITCHEN_NOTE_SEEN) {
       showKitchenNote();
     }
   });

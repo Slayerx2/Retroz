@@ -331,6 +331,19 @@ const KitchenNote = {
 
   set(note) {
     Storage.set(CONFIG.STORAGE_KEYS.KITCHEN_NOTE, note);
+  },
+
+  getSeen() {
+    return Storage.get(CONFIG.STORAGE_KEYS.KITCHEN_NOTE_SEEN, '');
+  },
+
+  markSeen() {
+    Storage.set(CONFIG.STORAGE_KEYS.KITCHEN_NOTE_SEEN, this.get());
+  },
+
+  isUnseen() {
+    const note = this.get();
+    return !!note && note !== this.getSeen();
   }
 };
 

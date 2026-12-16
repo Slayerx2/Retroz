@@ -7,6 +7,7 @@ const CONFIG = {
     CATEGORIES: 'cafe_categories',
     TABLES: 'cafe_tables',
     KITCHEN_NOTE: 'kitchenNote',
+    KITCHEN_NOTE_SEEN: 'kitchenNoteSeen',
     SPLIT_BILLS: 'cafe_split_bills',
     TABLE_HISTORY: 'cafe_table_history',
     DISCOUNT_LOGS: 'cafe_discount_logs',
