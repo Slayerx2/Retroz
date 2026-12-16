@@ -14,10 +14,19 @@ document.addEventListener('DOMContentLoaded', () => {
   const user = Auth.getCurrentUser();
   document.getElementById('currentUser').textContent = user.username;
 
+  const sidebar = document.querySelector('.admin-sidebar');
+  const sidebarToggle = document.getElementById('sidebarToggle');
+  if (sidebarToggle && sidebar) {
+    sidebarToggle.addEventListener('click', () => {
+      sidebar.classList.toggle('open');
+    });
+  }
+
   // Navigation
   const navItems = document.querySelectorAll('.nav-item[data-section]');
   navItems.forEach(item => {
     item.addEventListener('click', () => {
+      if (sidebar) sidebar.classList.remove('open');
       const section = item.dataset.section;
       navigateToSection(section);
     });

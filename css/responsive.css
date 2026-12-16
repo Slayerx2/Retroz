@@ -78,3 +78,167 @@
     font-size: 0.9em;
   }
 }
+
+/* ===== Tablet & Mobile Improvements ===== */
+
+/* Admin sidebar toggle (hidden on desktop) */
+.sidebar-toggle {
+  display: none;
+  background: none;
+  border: 1px solid var(--border-light, #ddd);
+  color: var(--text-primary, #222);
+  font-size: 1.4em;
+  line-height: 1;
+  padding: 0.3em 0.6em;
+  border-radius: var(--radius-sm, 6px);
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+}
+
+@media (max-width: 1024px) {
+  /* Kitchen board: stack columns on tablets/phones (kitchen page) */
+  .kitchen-board {
+    grid-template-columns: 1fr;
+    padding: 10px;
+    gap: 12px;
+  }
+
+  .kitchen-column {
+    min-height: 0;
+  }
+
+  /* Admin: tighter layout */
+  .admin-sidebar {
+    width: 240px;
+  }
+
+  .admin-main {
+    margin-left: 240px;
+  }
+}
+
+@media (max-width: 768px) {
+  .sidebar-toggle {
+    display: inline-flex;
+  }
+
+  .admin-header {
+    padding: var(--spacing-md, 12px);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm, 8px);
+  }
+
+  .admin-header h1 {
+    font-size: var(--font-size-xl, 1.3em);
+    flex: 1;
+  }
+
+  .header-actions {
+    gap: var(--spacing-sm, 8px);
+    flex-wrap: wrap;
+  }
+
+  .date-display {
+    display: none;
+  }
+
+  #content-area {
+    padding: var(--spacing-md, 12px);
+  }
+
+  section {
+    padding: var(--spacing-md, 14px);
+    margin: var(--spacing-sm, 8px) 0;
+  }
+
+  .dashboard-grid,
+  .kpi-grid,
+  .quick-actions,
+  .sales-summary {
+    grid-template-columns: 1fr;
+  }
+
+  .modal-content {
+    width: 95%;
+    max-height: 92vh;
+  }
+
+  .table-status-grid {
+    grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+    gap: var(--spacing-sm, 8px);
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  }
+
+  .data-table th,
+  .data-table td {
+    padding: var(--spacing-sm, 8px);
+    white-space: nowrap;
+  }
+
+  /* Waiter page: bigger tap targets */
+  #orderForm button[type="submit"],
+  #summaryCheckout {
+    width: 100%;
+    padding: 14px;
+    font-size: 1.05em;
+  }
+
+  #orderForm select,
+  #orderForm input,
+  #orderForm textarea {
+    font-size: 1em;
+  }
+
+  .summary-item {
+    font-size: 0.95em;
+  }
+
+  /* Kitchen page */
+  #announcementText {
+    margin: 10px;
+    padding: 12px;
+  }
+
+  header {
+    padding: var(--spacing-sm, 10px) var(--spacing-md, 14px);
+    height: auto;
+    min-height: var(--header-height-md, 60px);
+    flex-wrap: wrap;
+    gap: var(--spacing-sm, 8px);
+  }
+
+  .brand-logo {
+    font-size: 1em;
+  }
+}
+
+@media (max-width: 480px) {
+  #menuGrid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 8px;
+  }
+
+  .menu-card {
+    padding: 8px;
+  }
+
+  .menu-card .emoji,
+  .menu-card img {
+    font-size: 1.6em;
+    width: 32px;
+    height: 32px;
+  }
+
+  .menu-card .item-name {
+    font-size: 0.85em;
+  }
+
+  .menu-card .qty-btn {
+    width: 32px;
+    height: 32px;
+  }
+}

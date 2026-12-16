@@ -468,6 +468,10 @@ document.addEventListener('DOMContentLoaded', () => {
     categorySelect.value = '';
   });
 
+  document.getElementById('closeReceiptX').addEventListener('click', () => {
+    document.getElementById('receiptModal').style.display = 'none';
+  });
+
   document.getElementById('printReceipt').addEventListener('click', () => {
     window.print();
   });
@@ -505,6 +509,25 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Periodically refresh kitchen note (every 30 seconds)
   setInterval(showKitchenNote, 30000);
+
+  // Close modals on backdrop click or Escape key
+  const modalIds = ['mergeTablesModal', 'moveTableModal', 'discountModal', 'paymentModal', 'receiptModal'];
+  modalIds.forEach(id => {
+    const modal = document.getElementById(id);
+    if (modal) {
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) modal.style.display = 'none';
+      });
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      modalIds.forEach(id => {
+        const modal = document.getElementById(id);
+        if (modal) modal.style.display = 'none';
+      });
+    }
+  });
 
   // ===== COMMERCIAL POS FEATURES =====
 

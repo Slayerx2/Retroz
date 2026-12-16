@@ -149,7 +149,8 @@
 
     <!-- Receipt Modal -->
     <div id="receiptModal" style="display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);justify-content:center;align-items:center;z-index:10000;">
-        <div class="receipt-content" style="background:white;padding:20px;border-radius:8px;max-width:400px;width:90%;max-height:90vh;overflow-y:auto;font-family:monospace;">
+        <div class="receipt-content" style="background:white;padding:20px;border-radius:8px;max-width:400px;width:90%;max-height:90vh;overflow-y:auto;font-family:monospace;position:relative;">
+            <button id="closeReceiptX" style="position:absolute;top:8px;right:8px;background:none;border:none;font-size:1.4em;cursor:pointer;color:#888;">×</button>
             <div id="receiptContent"></div>
             <div style="margin-top:20px;text-align:center;">
                 <button id="printReceipt" style="margin-right:10px;padding:8px 16px;">Print</button>
