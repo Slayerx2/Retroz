@@ -42,6 +42,6 @@ const Utils = {
 
   // Calculate total from items
   calculateTotal(items) {
-    return items.reduce((sum, item) => sum + (item.price || 0), 0);
+    return items.reduce((sum, item) => sum + (item.price || 0) * (item.quantity || 1), 0);
   }
 };

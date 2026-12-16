@@ -1,6 +1,10 @@
 // Kitchen Display System - Professional Kitchen Board
 
 document.addEventListener('DOMContentLoaded', () => {
+    // Check authentication
+    Auth.requireAuth();
+    Auth.requireRole('cook');
+
     // State
     let soundEnabled = true;
     let lastOrderCount = 0;

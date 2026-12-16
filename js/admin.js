@@ -2,6 +2,7 @@
 document.addEventListener('DOMContentLoaded', () => {
   // Check authentication
   Auth.requireAuth();
+  Auth.requireRole('admin');
 
   // Display current date and user
   document.getElementById('currentDate').textContent = new Date().toLocaleDateString('en-US', {
@@ -204,10 +205,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (searchTerm) {
-      orders = orders.filter(o => 
-        o.id.toLowerCase().includes(searchTerm) ||
-        o.table.toString().includes(searchTerm) ||
-        o.waiter.toLowerCase().includes(searchTerm)
+      orders = orders.filter(o =>
+        String(o.id).toLowerCase().includes(searchTerm) ||
+        String(o.table ?? '').includes(searchTerm) ||
+        String(o.waiter || '').toLowerCase().includes(searchTerm)
       );
     }
 
@@ -237,7 +238,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>${order.id.replace('o_', '')}</td>
           <td>${date}</td>
           <td>${time}</td>
-          <td>${order.table}</td>
+          <td>${order.orderType === 'takeaway' ? 'Take Away' : order.table}</td>
           <td>${order.waiter}</td>
           <td title="${items}">${items.substring(0, 30)}${items.length > 30 ? '...' : ''}</td>
           <td>${Utils.formatCurrency(totals.subtotal)}</td>
@@ -261,7 +262,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const grid = document.getElementById('table-status-grid');
 
     grid.innerHTML = '';
-    for (let i = 1; i <= CONFIG.TABLE_COUNT; i++) {
+    TableLayout.getNumbers().forEach(i => {
       const card = document.createElement('div');
       card.className = `table-status-card ${status[i] === 'free' ? 'free' : 'occupied'}`;
       card.innerHTML = `
@@ -270,7 +271,7 @@ document.addEventListener('DOMContentLoaded', () => {
         <button onclick="removeTable(${i})" style="margin-top:10px;font-size:12px;padding:4px 8px;background:var(--danger);color:white;border:none;border-radius:4px;cursor:pointer;">Remove</button>
       `;
       grid.appendChild(card);
-    }
+    });
 
     // Render table history
     const history = TableHistory.get();
@@ -295,9 +296,13 @@ document.addEventListener('DOMContentLoaded', () => {
         UI.alert('Cannot remove occupied table');
         return;
       }
-      CONFIG.TABLE_COUNT = Math.max(CONFIG.TABLE_COUNT - 1, 1);
-      renderTables();
-      UI.alert(`Table ${tableNumber} removed`);
+      const result = TableLayout.remove(tableNumber);
+      if (result.success) {
+        renderTables();
+        UI.alert(`Table ${tableNumber} removed`);
+      } else {
+        UI.alert(result.reason);
+      }
     }
   };
 
@@ -315,11 +320,18 @@ document.addEventListener('DOMContentLoaded', () => {
     const tableNumber = parseInt(document.getElementById('table-number').value);
     const capacity = parseInt(document.getElementById('table-capacity').value);
 
-    if (tableNumber > CONFIG.TABLE_COUNT) {
-      CONFIG.TABLE_COUNT = tableNumber;
+    if (!tableNumber || tableNumber < 1) {
+      UI.alert('Please enter a valid table number');
+      return;
+    }
+
+    const result = TableLayout.add(tableNumber);
+    if (result.success) {
       renderTables();
       closeAddTableModal();
-      UI.alert(`Table ${tableNumber} added with capacity ${capacity}`);
+      UI.alert(result.reason === 'restored' ?
+        `Table ${tableNumber} restored` :
+        `Table ${tableNumber} added with capacity ${capacity}`);
     } else {
       UI.alert(`Table ${tableNumber} already exists`);
     }
@@ -328,7 +340,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function getTableStatus() {
     const orders = Orders.get();
     const status = {};
-    for (let i = 1; i <= CONFIG.TABLE_COUNT; i++) status[i] = 'free';
+    TableLayout.getNumbers().forEach(i => status[i] = 'free');
     orders.forEach(o => {
       if (o.status !== 'completed' && o.status !== 'paid' && o.status !== 'cancelled' && o.status !== 'voided' && o.orderType !== 'takeaway') {
         status[o.table] = 'occupied';
@@ -907,16 +919,22 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('order-drawer').classList.remove('open');
   };
 
+  // ===== PRODUCT CATEGORY DROPDOWN =====
+  function populateProductCategorySelect() {
+    const categories = Categories.get();
+    const categorySelect = document.getElementById('product-category');
+    if (categorySelect) {
+      categorySelect.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    }
+  }
+
   // ===== PRODUCT MODAL =====
   window.openProductModal = function() {
     document.getElementById('product-modal-title').textContent = 'Add Product';
     document.getElementById('product-form').reset();
     document.getElementById('product-id').value = '';
 
-    // Populate categories from Categories service
-    const categories = Categories.get();
-    const categorySelect = document.getElementById('product-category');
-    categorySelect.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    populateProductCategorySelect();
 
     document.getElementById('product-modal').style.display = 'flex';
   };
@@ -930,10 +948,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const product = menu.find(p => p.id === id);
     if (!product) return;
 
-    // Populate categories from Categories service
-    const categories = Categories.get();
-    const categorySelect = document.getElementById('product-category');
-    categorySelect.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
+    populateProductCategorySelect();
 
     document.getElementById('product-modal-title').textContent = 'Edit Product';
     document.getElementById('product-id').value = product.id;
@@ -1202,13 +1217,7 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('audit-user-filter').addEventListener('input', renderAuditLog);
 
   // ===== INITIALIZE PRODUCT CATEGORY DROPDOWN =====
-  (function initializeProductCategoryDropdown() {
-    const categories = Categories.get();
-    const categorySelect = document.getElementById('product-category');
-    if (categorySelect) {
-      categorySelect.innerHTML = categories.map(cat => `<option value="${cat.id}">${cat.name}</option>`).join('');
-    }
-  })();
+  populateProductCategorySelect();
 
   // ===== SALES OVERVIEW DATE FILTER =====
   document.querySelectorAll('.filter-btn').forEach(btn => {
@@ -1304,6 +1313,18 @@ document.addEventListener('DOMContentLoaded', () => {
   window.addEventListener('menu_updated', () => {
     if (document.getElementById('section-products').classList.contains('active')) {
       renderProducts();
+    }
+  });
+
+  window.addEventListener('categories_updated', () => {
+    if (document.getElementById('section-categories').classList.contains('active')) {
+      renderCategories();
+    }
+  });
+
+  window.addEventListener('tables_updated', () => {
+    if (document.getElementById('section-tables').classList.contains('active')) {
+      renderTables();
     }
   });
 

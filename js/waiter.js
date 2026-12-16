@@ -4,8 +4,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Check authentication
   Auth.requireAuth();
+  Auth.requireRole('waiter');
 
-  const menu = Menu.get();
+  let menu = Menu.get();
   console.log('Menu loaded:', menu.length, 'items');
   const selectedItems = [];
 
@@ -29,7 +30,7 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   // Get categories from Categories service
-  const categories = Categories.get();
+  let categories = Categories.get();
 
   // Populate category dropdown
   function populateCategories() {
@@ -50,7 +51,7 @@ document.addEventListener('DOMContentLoaded', () => {
   function getTableStatus() {
     const orders = Orders.get();
     const status = {};
-    for (let i = 1; i <= CONFIG.TABLE_COUNT; i++) status[i] = 'free';
+    TableLayout.getNumbers().forEach(i => status[i] = 'free');
     orders.forEach(o => {
       if (o.status !== 'completed' && o.orderType !== 'takeaway') {
         status[o.table] = 'occupied';
@@ -63,7 +64,9 @@ document.addEventListener('DOMContentLoaded', () => {
     console.log('Rendering tables...');
     const status = getTableStatus();
     tablesGrid.innerHTML = '';
-    for (let i = 1; i <= CONFIG.TABLE_COUNT; i++) {
+    const tableNumbers = TableLayout.getNumbers();
+    tableNumberInput.max = Math.max(...tableNumbers);
+    tableNumbers.forEach(i => {
       const btn = document.createElement('button');
       btn.textContent = `Table ${i}`;
       if (status[i] === 'free') {
@@ -106,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
         };
         tablesGrid.appendChild(clearBtn);
       }
-    }
+    });
   }
 
   // Order type change handler
@@ -119,23 +122,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // Filter menu based on search
-  function getFilteredMenu() {
-    const search = (menuSearch?.value || '').trim().toLowerCase();
-    if (!search) return menu;
-    return menu.filter(item => {
-      const txt = [item.name, item.tags?.join(' ') || '', item.desc || ''].join(' ').toLowerCase();
-      return txt.includes(search);
-    });
-  }
-
   // Category change handler
   categorySelect.addEventListener('change', () => {
-    renderMenuGrid();
-  });
-
-  // Search handler
-  menuSearch.addEventListener('input', () => {
     renderMenuGrid();
   });
 
@@ -336,6 +324,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (e.key === CONFIG.STORAGE_KEYS.KITCHEN_NOTE || e.key === CONFIG.STORAGE_KEYS.KITCHEN_NOTE_SEEN) {
       showKitchenNote();
     }
+    if (e.key === TableLayout.KEY) {
+      renderTables();
+    }
   });
 
   // Order form submit (Send to Kitchen)
@@ -483,7 +474,16 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Event listeners
   window.addEventListener('orders_updated', renderOrders);
-  window.addEventListener('menu_updated', renderMenuGrid);
+  window.addEventListener('tables_updated', renderTables);
+  window.addEventListener('menu_updated', () => {
+    menu = Menu.get();
+    renderMenuGrid();
+  });
+  window.addEventListener('categories_updated', () => {
+    categories = Categories.get();
+    populateCategories();
+    renderMenuGrid();
+  });
   if (menuSearch) {
     menuSearch.addEventListener('input', Utils.debounce(renderMenuGrid, 300));
   }

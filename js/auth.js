@@ -40,5 +40,17 @@ const Auth = {
     if (!this.isLoggedIn()) {
       window.location.href = 'login.html';
     }
+  },
+
+  // Check authentication and that the user has the required role
+  requireRole(role) {
+    if (!this.isLoggedIn()) {
+      window.location.href = 'login.html';
+      return;
+    }
+    const user = this.getCurrentUser();
+    if (user.role !== role) {
+      this.redirectToRolePage(user.role);
+    }
   }
 };

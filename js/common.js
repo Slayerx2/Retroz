@@ -347,6 +347,60 @@ const KitchenNote = {
   }
 };
 
+// Table layout operations (which table numbers are active)
+const TableLayout = {
+  KEY: 'cafe_table_layout',
+
+  get() {
+    let layout = Storage.get(this.KEY);
+    if (!layout || typeof layout.count !== 'number') {
+      layout = { count: CONFIG.TABLE_COUNT, removed: [] };
+      Storage.set(this.KEY, layout);
+    }
+    return layout;
+  },
+
+  getNumbers() {
+    const { count, removed } = this.get();
+    const nums = [];
+    for (let i = 1; i <= count; i++) {
+      if (!removed.includes(i)) nums.push(i);
+    }
+    return nums.length ? nums : [1];
+  },
+
+  add(number) {
+    const layout = this.get();
+    if (number <= layout.count) {
+      if (layout.removed.includes(number)) {
+        layout.removed = layout.removed.filter(n => n !== number);
+        Storage.set(this.KEY, layout);
+        window.dispatchEvent(new Event('tables_updated'));
+        return { success: true, reason: 'restored' };
+      }
+      return { success: false, reason: 'exists' };
+    }
+    layout.count = number;
+    Storage.set(this.KEY, layout);
+    window.dispatchEvent(new Event('tables_updated'));
+    return { success: true, reason: 'added' };
+  },
+
+  remove(number) {
+    const layout = this.get();
+    if (this.getNumbers().length <= 1) {
+      return { success: false, reason: 'Cannot remove the last table' };
+    }
+    if (number > layout.count || layout.removed.includes(number)) {
+      return { success: false, reason: 'Table not found' };
+    }
+    layout.removed.push(number);
+    Storage.set(this.KEY, layout);
+    window.dispatchEvent(new Event('tables_updated'));
+    return { success: true };
+  }
+};
+
 // Split Bill operations
 const SplitBills = {
   get() {
